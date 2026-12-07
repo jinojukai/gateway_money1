@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS Gateway Money</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  font-family:Arial,sans-serif;
+  color:#f5f3ff;
+  background:linear-gradient(145deg,#100b20,#21113d,#100b20);
+  display:flex;justify-content:center;align-items:center;
+  padding:20px
+}
+.container{width:100%;max-width:470px}
+.logo{text-align:center;margin-bottom:25px}
+.logo h1{font-size:29px;margin:0;color:#c4a5ff}
+.logo p{color:#aaa0c4;font-size:13px}
+.panel{
+  background:#1d1630;border:1px solid #49366b;
+  border-radius:20px;padding:25px;
+  box-shadow:0 15px 50px #0005
+}
+.panel h2{margin:0 0 8px;font-size:21px}
+.desc{color:#aaa0bd;font-size:14px;line-height:1.6}
+.reward{
+  text-align:center;padding:22px;margin:20px 0;
+  background:#2b2044;border-radius:15px
+}
+.reward small{color:#b9a8d7}
+.reward h1{font-size:38px;color:#c4a5ff;margin:8px 0}
+.status{
+  padding:14px;border-radius:12px;
+  background:#2b2440;color:#ddd2f5;
+  font-size:14px;line-height:1.5
+}
+button{
+  width:100%;border:0;border-radius:12px;
+  padding:15px;margin-top:18px;
+  color:white;font-size:15px;font-weight:bold;
+  background:linear-gradient(90deg,#7041c5,#9b65ed);
+  cursor:pointer
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+.note{font-size:12px;color:#9388aa;line-height:1.6;margin-top:18px}
+.footer{text-align:center;color:#766b8e;font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">
+    <h1>NEXUS GATEWAY MONEY</h1>
+    <p>SECURE REWARD VERIFICATION</p>
+  </div>
+
+  <div class="panel">
+    <h2>Xác minh nhận thưởng</h2>
+    <p class="desc">
+      Hoàn thành bước xác minh trên Gateway để hệ thống kiểm tra
+      và ghi nhận phần thưởng hợp lệ.
+    </p>
+
+    <div class="reward">
+      <small>PHẦN THƯỞNG MỖI LƯỢT HỢP LỆ</small>
+      <h1>$0.10</h1>
+      <small>Chỉ ghi nhận sau khi máy chủ xác minh</small>
+    </div>
+
+    <div class="status" id="status">
+      Đang chờ thông tin xác minh từ hệ thống...
+    </div>
+
+    <button id="checkBtn" onclick="checkStatus()">
+      KIỂM TRA TRẠNG THÁI
+    </button>
+
+    <p class="note">
+      Mỗi lượt xác minh hợp lệ chỉ được ghi nhận một lần.
+      Không có phần thưởng nào được cộng chỉ bằng cách nhấn nút.
+    </p>
+  </div>
+
+  <div class="footer">NEXUS SYSTEM · GATEWAY MONEY</div>
+</div>
+
+<script>
+const API_BASE = "https://YOUR-BACKEND-DOMAIN";
+const sessionId = new URLSearchParams(location.search).get("session");
+
+async function checkStatus(){
+  const status = document.getElementById("status");
+  const button = document.getElementById("checkBtn");
+
+  if(!sessionId){
+    status.textContent =
+      "Không tìm thấy mã phiên xác minh. Vui lòng quay lại Gateway.";
+    return;
+  }
+
+  if(API_BASE.includes("YOUR-BACKEND-DOMAIN")){
+    status.textContent =
+      "Giao diện đã sẵn sàng. Backend xác minh chưa được kết nối.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "ĐANG KIỂM TRA...";
+
+  try{
+    const response = await fetch(
+      API_BASE + "/api/verification/status?session=" +
+      encodeURIComponent(sessionId),
+      {method:"GET",cache:"no-store"}
+    );
+
+    if(!response.ok) throw new Error("Verification unavailable");
+
+    const data = await response.json();
+
+    if(data.verified === true && data.rewarded === true){
+      status.textContent =
+        "Xác minh hợp lệ! Phần thưởng đã được hệ thống ghi nhận.";
+    }else if(data.verified === true){
+      status.textContent =
+        "Đã xác minh. Hệ thống đang xử lý ghi nhận phần thưởng.";
+    }else{
+      status.textContent =
+        "Chưa hoàn thành xác minh. Vui lòng hoàn tất các bước trước.";
+    }
+  }catch(error){
+    status.textContent =
+      "Chưa thể kết nối máy chủ. Vui lòng thử lại sau.";
+  }finally{
+    button.disabled = false;
+    button.textContent = "KIỂM TRA TRẠNG THÁI";
+  }
+}
+</script>
+</body>
+</html>
